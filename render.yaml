@@ -1,0 +1,24 @@
+# Render Blueprint — free web service for the Tradervue take-home demo.
+# Deploy: https://dashboard.render.com/blueprints/new?repo=https://github.com/jupiter-ai0211/TVue-home-assessment
+#
+# Note: free instances sleep after ~15 minutes idle and use ephemeral disk,
+# so SQLite + demo seeds are recreated on each cold start.
+
+services:
+  - type: web
+    name: tvue-job-tracker
+    runtime: docker
+    plan: free
+    region: oregon
+    healthCheckPath: /up
+    envVars:
+      - key: RAILS_ENV
+        value: production
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      - key: SOLID_QUEUE_IN_PUMA
+        value: "true"
+      - key: RAILS_LOG_LEVEL
+        value: info
+      - key: RAILS_MAX_THREADS
+        value: "3"

@@ -1,8 +1,13 @@
 #!/bin/bash -e
 
-# If running the rails server then create or migrate existing database
-if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
+# Prepare DB (and demo seed) before booting the Rails server.
+# Matches: ./bin/rails server  and  ./bin/thrust ./bin/rails server
+if [[ " $* " == *" ./bin/rails server "* ]] || [[ " $* " == *" bin/rails server "* ]]; then
+  mkdir -p storage tmp/pids
   ./bin/rails db:prepare
+
+  # Free hosts wipe ephemeral SQLite on restart — reseed demo accounts when empty.
+  ./bin/rails runner "load Rails.root.join('db/seeds.rb') unless User.exists?"
 fi
 
 exec "${@}"

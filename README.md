@@ -48,6 +48,16 @@ npm test
 
 Optional env vars: `APP_TIME_ZONE` (default Eastern), `COMPANY_NAME`, `COMPANY_PHONE`.
 
+## Deploy (free Render demo)
+
+The repo includes a [Render](https://render.com) Blueprint (`render.yaml`) that runs the Docker image on the **free** web plan.
+
+1. Push `main` to GitHub (already configured for this repo).
+2. Open the Blueprint link: [Deploy to Render](https://dashboard.render.com/blueprints/new?repo=https://github.com/jupiter-ai0211/TVue-home-assessment).
+3. Sign in with GitHub, create the `tvue-job-tracker` service, and wait for the first build.
+
+**Demo caveats:** free instances sleep after ~15 minutes idle (cold start ~1 minute), and the filesystem is ephemeral, so SQLite + seed data are recreated on each cold start. Log in with the same seeded accounts as local (`password`).
+
 ## What it does
 
 - **Office / owner** — book a job for a customer, assign a technician, manage the day schedule (one column per technician). Overlapping bookings for the same technician are rejected.
