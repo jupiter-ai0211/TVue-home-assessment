@@ -1,0 +1,76 @@
+<% content_for :title, "My jobs" %>
+<%= turbo_stream_from :jobs %>
+
+<div class="mx-auto max-w-2xl">
+  <h1 class="page-title">Hi <%= current_user.first_name %></h1>
+  <p class="text-sm text-slate-500">
+    <%= Date.current.strftime("%A, %B %-d") %> ·
+    <%= pluralize(@today.size, "job") %> today, <%= @today.count(&:completed?) %> done
+  </p>
+
+  <% focus = @current || @next_up %>
+  <% if focus %>
+    <section class="card mt-5 p-5 ring-2 <%= @current ? "ring-blue-400" : "ring-indigo-300" %>">
+      <p class="text-xs font-semibold uppercase tracking-wide <%= @current ? "text-blue-700" : "text-indigo-700" %>">
+        <%= @current ? "Now" : "Next up" %>
+      </p>
+      <%= link_to focus, class: "mt-1 block" do %>
+        <p class="text-lg font-semibold"><%= focus.summary %></p>
+        <p class="text-sm text-slate-600"><%= time_window(focus.starts_at, focus.ends_at) %> · <%= focus.customer.name %></p>
+        <p class="text-sm text-slate-600"><%= focus.address %></p>
+      <% end %>
+      <div class="mt-2 flex flex-wrap items-center gap-3 text-sm">
+        <%= status_badge(focus) %>
+        <%= phone_link(focus.customer.phone, class: "link") %>
+        <%= link_to "Directions", "https://www.google.com/maps/search/?api=1&query=#{CGI.escape(focus.address)}", target: "_blank", rel: "noopener", class: "link" %>
+      </div>
+      <div class="mt-4">
+        <%= render "jobs/status_actions", job: focus, with_note: focus.in_progress?, large: true %>
+      </div>
+    </section>
+  <% elsif @today.any? %>
+    <section class="card mt-5 p-5 text-center">
+      <p class="font-semibold text-emerald-700">All done for today.</p>
+    </section>
+  <% end %>
+
+  <% if @overdue.any? %>
+    <section class="mt-6">
+      <h2 class="text-sm font-semibold uppercase tracking-wide text-red-600">Still open from earlier days</h2>
+      <ul class="mt-2 space-y-2">
+        <% @overdue.each do |job| %>
+          <li><%= render "my_jobs/job", job: job, highlighted: false %></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <section class="mt-6">
+    <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Today</h2>
+    <% if @today.any? %>
+      <ul class="mt-2 space-y-2">
+        <% @today.each do |job| %>
+          <li><%= render "my_jobs/job", job: job, highlighted: job == focus %></li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="card mt-2 p-5 text-sm text-slate-500">Nothing booked for you today.</p>
+    <% end %>
+  </section>
+
+  <section class="mt-6">
+    <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Coming up</h2>
+    <% if @upcoming.any? %>
+      <% @upcoming.each do |date, jobs| %>
+        <h3 class="mt-3 text-sm font-semibold"><%= format_day(date) %></h3>
+        <ul class="mt-1 space-y-2">
+          <% jobs.each do |job| %>
+            <li><%= render "my_jobs/job", job: job, highlighted: false %></li>
+          <% end %>
+        </ul>
+      <% end %>
+    <% else %>
+      <p class="card mt-2 p-5 text-sm text-slate-500">Nothing booked in the next 7 days.</p>
+    <% end %>
+  </section>
+</div>

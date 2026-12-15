@@ -1,0 +1,48 @@
+<%= turbo_frame_tag "availability" do %>
+  <div class="card">
+    <div class="border-b border-slate-200 px-5 py-3">
+      <h2 class="font-semibold">Who's free · <%= format_day(@date) %></h2>
+      <% if @starts_at %>
+        <p class="text-sm text-slate-500">For <%= time_window(@starts_at, @ends_at) %></p>
+      <% end %>
+    </div>
+
+    <ul class="divide-y divide-slate-100">
+      <% @technicians.each do |technician| %>
+        <% jobs = @jobs_by_technician.fetch(technician.id, []) %>
+        <% clashes = @starts_at ? jobs.select { |job| job.starts_at < @ends_at && job.ends_at > @starts_at } : [] %>
+        <% selected = technician.id == @selected_technician_id %>
+        <li class="<%= class_names("px-5 py-3", "bg-indigo-50" => selected) %>" id="<%= dom_id(technician, :availability) %>">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="<%= class_names("h-2.5 w-2.5 rounded-full", clashes.any? ? "bg-red-500" : "bg-emerald-500") %>"></span>
+              <span class="font-medium"><%= technician.name %></span>
+              <span class="text-xs <%= clashes.any? ? "text-red-600" : "text-emerald-700" %>">
+                <%= clashes.any? ? "Busy then" : "Free then" %>
+              </span>
+            </div>
+            <% if selected %>
+              <span class="text-xs font-semibold text-indigo-700">Assigned</span>
+            <% elsif clashes.none? %>
+              <button type="button" class="link text-xs cursor-pointer"
+                      data-action="job-form#pickTechnician" data-job-form-id-param="<%= technician.id %>">Assign</button>
+            <% end %>
+          </div>
+          <% if jobs.any? %>
+            <div class="mt-2 flex flex-wrap gap-1">
+              <% jobs.each do |job| %>
+                <span class="<%= class_names("rounded px-1.5 py-0.5 text-xs ring-1 ring-inset",
+                                 clashes.include?(job) ? "bg-red-50 text-red-700 ring-red-200" : "bg-slate-50 text-slate-600 ring-slate-200") %>"
+                      title="<%= job.customer.name %> · <%= job.summary %>">
+                  <%= time_window(job.starts_at, job.ends_at) %>
+                </span>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="mt-1 text-xs text-slate-400">Nothing booked this day</p>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

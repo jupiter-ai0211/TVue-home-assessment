@@ -1,0 +1,34 @@
+<%= form_with model: user, class: "card space-y-4 p-6" do |form| %>
+  <%= render "shared/errors", record: user %>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div class="field">
+      <%= form.label :name, class: "label" %>
+      <%= form.text_field :name, required: true, class: "input" %>
+    </div>
+    <div class="field">
+      <%= form.label :role, class: "label" %>
+      <%= form.select :role, User.roles.keys.map { |r| [ r.humanize, r ] }, {}, class: "input" %>
+    </div>
+    <div class="field">
+      <%= form.label :email_address, "Email", class: "label" %>
+      <%= form.email_field :email_address, required: true, class: "input" %>
+    </div>
+    <div class="field">
+      <%= form.label :phone, class: "label" %>
+      <%= form.telephone_field :phone, class: "input" %>
+    </div>
+    <div class="field">
+      <%= form.label :password, user.new_record? ? "Password" : "New password", class: "label" %>
+      <%= form.password_field :password, required: user.new_record?, autocomplete: "new-password", maxlength: 72, class: "input" %>
+      <% unless user.new_record? %>
+        <p class="text-xs text-slate-500">Leave blank to keep the current password.</p>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="flex gap-3">
+    <%= form.submit class: "btn-primary" %>
+    <%= link_to "Cancel", users_path, class: "btn-secondary" %>
+  </div>
+<% end %>

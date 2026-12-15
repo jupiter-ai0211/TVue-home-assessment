@@ -1,0 +1,49 @@
+<% content_for :title, "Jobs" %>
+<%= turbo_stream_from :jobs %>
+
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="page-title">Jobs</h1>
+  <%= link_to "+ Book job", new_job_path, class: "btn-primary" %>
+</div>
+
+<div class="mt-4 flex flex-wrap gap-2">
+  <% JobsController::FILTERS.each do |filter| %>
+    <%= link_to filter.humanize, jobs_path(filter: filter),
+          class: class_names("rounded-full px-3 py-1 text-sm font-medium ring-1 ring-inset",
+                             filter == @filter ? "bg-slate-900 text-white ring-slate-900" : "bg-white text-slate-700 ring-slate-300 hover:bg-slate-50") %>
+  <% end %>
+</div>
+
+<div class="card mt-4 overflow-hidden">
+  <% if @jobs.any? %>
+    <table class="min-w-full divide-y divide-slate-200 text-sm">
+      <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <tr>
+          <th class="px-4 py-2">When</th>
+          <th class="px-4 py-2">Customer</th>
+          <th class="hidden px-4 py-2 md:table-cell">Job</th>
+          <th class="px-4 py-2">Technician</th>
+          <th class="px-4 py-2">Status</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <% @jobs.each do |job| %>
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 whitespace-nowrap">
+              <%= link_to job, class: "font-medium hover:underline" do %>
+                <%= format_day(job.starts_at) %><br>
+                <span class="font-normal text-slate-500"><%= time_window(job.starts_at, job.ends_at) %></span>
+              <% end %>
+            </td>
+            <td class="px-4 py-3"><%= job.customer.name %></td>
+            <td class="hidden px-4 py-3 md:table-cell"><%= link_to job.summary, job, class: "hover:underline" %></td>
+            <td class="px-4 py-3"><%= job.technician&.name || tag.span("Unassigned", class: "font-medium text-amber-700") %></td>
+            <td class="px-4 py-3"><%= status_badge(job) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="px-4 py-10 text-center text-sm text-slate-500">No <%= @filter %> jobs.</p>
+  <% end %>
+</div>

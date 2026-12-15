@@ -21,7 +21,10 @@ module JobTracker
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # The business works in one place, so the whole app runs in its local time.
+    config.time_zone = ENV.fetch("APP_TIME_ZONE", "Eastern Time (US & Canada)")
+    config.x.company_name = ENV.fetch("COMPANY_NAME", "Northside Home Services")
+    config.x.company_phone = ENV.fetch("COMPANY_PHONE", "(555) 010-2000")
     # config.eager_load_paths << Rails.root.join("extras")
   end
 end

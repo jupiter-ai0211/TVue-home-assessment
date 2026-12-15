@@ -1,0 +1,6 @@
+<% content_for :title, "Edit #{@customer.name}" %>
+
+<div class="mx-auto max-w-2xl">
+  <h1 class="page-title mb-6">Edit <%= @customer.name %></h1>
+  <%= render "form", customer: @customer %>
+</div>

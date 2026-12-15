@@ -1,0 +1,111 @@
+<% content_for :title, "Schedule · #{format_day(@date)}" %>
+<%= turbo_stream_from :jobs %>
+
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="page-title"><%= format_day(@date) %></h1>
+    <p class="text-sm text-slate-500"><%= @date.strftime("%A, %B %-d, %Y") %></p>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <%= link_to "‹", schedule_path(date: @date - 1), class: "btn-secondary", aria: { label: "Previous day" } %>
+    <%= link_to "Today", schedule_path, class: "btn-secondary" %>
+    <%= link_to "›", schedule_path(date: @date + 1), class: "btn-secondary", aria: { label: "Next day" } %>
+    <%= form_with url: schedule_path, method: :get, data: { controller: "search", search_delay_value: 0 } do |form| %>
+      <%= form.date_field :date, value: @date, class: "input w-auto", data: { action: "change->search#submit" }, aria: { label: "Jump to date" } %>
+    <% end %>
+    <%= link_to "+ Book job", new_job_path(date: @date), class: "btn-primary" %>
+  </div>
+</div>
+
+<div class="mt-4 flex flex-wrap gap-2 text-sm">
+  <% Job::ACTIVE_STATUSES.including("completed").each do |status| %>
+    <span class="<%= "badge-#{status}" %>"><%= Job.status_label(status) %>: <%= @counts.fetch(status, 0) %></span>
+  <% end %>
+  <% if @cancelled.any? %>
+    <span class="badge-cancelled">Cancelled: <%= @cancelled.size %></span>
+  <% end %>
+</div>
+
+<% if @unassigned.any? %>
+  <section class="mt-4 rounded-lg bg-amber-50 p-4 ring-1 ring-amber-200">
+    <h2 class="text-sm font-semibold text-amber-900">Needs a technician (<%= @unassigned.size %>)</h2>
+    <ul class="mt-2 flex flex-wrap gap-2">
+      <% @unassigned.each do |job| %>
+        <li>
+          <%= link_to edit_job_path(job), class: "block rounded-md bg-white px-3 py-2 text-sm shadow-sm ring-1 ring-amber-200 hover:ring-amber-400" do %>
+            <span class="font-medium"><%= time_window(job.starts_at, job.ends_at) %></span>
+            · <%= job.customer.name %> · <span class="text-slate-500"><%= job.summary %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<div class="card mt-4 overflow-x-auto">
+  <div class="flex min-w-max">
+    <%# Hour gutter %>
+    <div class="sticky left-0 z-20 w-16 shrink-0 border-r border-slate-200 bg-white">
+      <div class="h-12 border-b border-slate-200"></div>
+      <div class="relative" style="height: <%= schedule_height(@hours) %>px;">
+        <% @hours.each do |hour| %>
+          <span class="absolute right-2 -translate-y-1/2 text-xs text-slate-400" style="top: <%= ((hour - @hours.first) * 60 * SchedulesHelper::PIXELS_PER_MINUTE).round %>px;">
+            <%= hour_label(hour) unless hour == @hours.first %>
+          </span>
+        <% end %>
+      </div>
+    </div>
+
+    <% @technicians.each do |technician| %>
+      <% jobs = @jobs_by_technician.fetch(technician.id, []) %>
+      <div class="w-44 shrink-0 border-r border-slate-200 last:border-r-0" id="<%= dom_id(technician, :schedule) %>">
+        <div class="flex h-12 items-center justify-between gap-1 border-b border-slate-200 px-2">
+          <div class="min-w-0">
+            <p class="truncate text-sm font-semibold"><%= technician.name %></p>
+            <p class="text-xs text-slate-500"><%= pluralize(jobs.size, "job") %></p>
+          </div>
+          <%= link_to "+", new_job_path(technician_id: technician.id, date: @date), class: "rounded px-1.5 text-lg leading-none text-slate-400 hover:bg-slate-100 hover:text-indigo-600", title: "Book #{technician.first_name}" %>
+        </div>
+
+        <div class="relative" style="height: <%= schedule_height(@hours) %>px;">
+          <%# Empty hour slots: click to book this technician at that time %>
+          <% (@hours.first...@hours.last).each do |hour| %>
+            <%= link_to "", new_job_path(technician_id: technician.id, starts_at: @day_start.change(hour: hour).iso8601),
+                  class: "absolute inset-x-0 border-t border-slate-100 hover:bg-indigo-50/60",
+                  style: "top: #{((hour - @hours.first) * 60 * SchedulesHelper::PIXELS_PER_MINUTE).round}px; height: #{(60 * SchedulesHelper::PIXELS_PER_MINUTE).round}px;",
+                  title: "Book #{technician.first_name} at #{hour_label(hour)}", aria: { label: "Book #{technician.name} at #{hour_label(hour)}" } %>
+          <% end %>
+
+          <% jobs.each do |job| %>
+            <%= link_to job, id: dom_id(job, :slot),
+                  class: "slot-#{job.status} absolute inset-x-1 z-10 overflow-hidden rounded-md border-l-4 px-2 py-1 text-xs shadow-sm ring-1 ring-slate-200 hover:ring-indigo-400",
+                  style: schedule_block_style(job, @day_start, @hours) do %>
+              <p class="flex items-center justify-between gap-1 font-semibold">
+                <span class="truncate"><%= time_window(job.starts_at, job.ends_at) %></span>
+                <% if job.late? %><span class="badge-late">Late</span><% end %>
+              </p>
+              <p class="truncate"><%= job.customer.name %></p>
+              <p class="truncate text-slate-500"><%= job.summary %></p>
+            <% end %>
+          <% end %>
+
+          <% if @date == Date.current && Time.current.hour.between?(@hours.first, @hours.last - 1) %>
+            <div class="pointer-events-none absolute inset-x-0 z-10 border-t-2 border-red-400" style="top: <%= schedule_offset(Time.current, @day_start, @hours) %>px;"></div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<% if @cancelled.any? %>
+  <section class="mt-4 text-sm text-slate-500">
+    <h2 class="font-semibold">Cancelled</h2>
+    <ul class="mt-1 space-y-1">
+      <% @cancelled.each do |job| %>
+        <li><%= link_to "#{time_window(job.starts_at, job.ends_at)} · #{job.customer.name} · #{job.summary}", job, class: "hover:underline" %></li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

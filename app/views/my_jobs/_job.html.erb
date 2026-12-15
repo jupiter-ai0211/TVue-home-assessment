@@ -1,0 +1,10 @@
+<%# locals: (job:, highlighted:) %>
+<%= link_to job, id: dom_id(job, :my), class: class_names("card flex items-center justify-between gap-3 p-4 hover:ring-indigo-300",
+                                                         "opacity-60" => job.completed?, "ring-2 ring-indigo-200" => highlighted) do %>
+  <div class="min-w-0">
+    <p class="text-sm font-semibold"><%= time_window(job.starts_at, job.ends_at) %></p>
+    <p class="truncate"><%= job.summary %></p>
+    <p class="truncate text-sm text-slate-500"><%= job.customer.name %> · <%= job.address %></p>
+  </div>
+  <div class="shrink-0 text-right"><%= status_badge(job) %></div>
+<% end %>

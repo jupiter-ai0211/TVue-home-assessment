@@ -1,0 +1,36 @@
+<% content_for :title, "Customers" %>
+
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h1 class="page-title">Customers</h1>
+  <%= link_to "Add customer", new_customer_path, class: "btn-primary" %>
+</div>
+
+<%= form_with url: customers_path, method: :get, class: "mt-4 flex gap-2", data: { controller: "search", turbo_frame: "customers", turbo_action: "replace" } do |form| %>
+  <%= form.search_field :q, value: @query, placeholder: "Search by name, phone, email or address", class: "input max-w-md",
+        autocomplete: "off", data: { action: "input->search#submit" } %>
+  <%= form.submit "Search", class: "btn-secondary" %>
+<% end %>
+
+<%= turbo_frame_tag "customers", target: "_top", class: "mt-4 block" do %>
+  <div class="card overflow-hidden">
+    <% if @customers.any? %>
+      <ul class="divide-y divide-slate-100">
+        <% @customers.each do |customer| %>
+          <li>
+            <%= link_to customer, class: "flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-slate-50" do %>
+              <div>
+                <p class="font-medium"><%= customer.name %></p>
+                <p class="text-sm text-slate-500"><%= customer.address %></p>
+              </div>
+              <p class="text-sm text-slate-600"><%= customer.phone %></p>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="px-4 py-8 text-center text-sm text-slate-500">
+        <%= @query.present? ? "No customers match “#{@query}”." : "No customers yet." %>
+      </p>
+    <% end %>
+  </div>
+<% end %>

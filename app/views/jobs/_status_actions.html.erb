@@ -1,0 +1,18 @@
+<%# locals: (job:, with_note: true, large: false) %>
+<% statuses = job.allowed_statuses_for(current_user) %>
+<% if statuses.any? %>
+  <%= form_with url: job_status_path(job), method: :patch, class: "space-y-3" do |form| %>
+    <% if with_note %>
+      <%= form.label :note, job.in_progress? ? "Completion notes" : "Note (optional)", class: "label" %>
+      <%= form.text_area :note, rows: 2, class: "input",
+            placeholder: job.in_progress? ? "What was done, parts used, follow-up needed…" : "Anything the office should know" %>
+    <% end %>
+    <div class="flex flex-wrap gap-2">
+      <% statuses.each_with_index do |status, index| %>
+        <%= form.button status_action_label(status), name: "status", value: status,
+              class: class_names(status_action_class(status, primary: index.zero?), "btn-lg grow sm:grow-0" => large),
+              data: ({ turbo_confirm: "Cancel this job?" } if status == "cancelled") %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

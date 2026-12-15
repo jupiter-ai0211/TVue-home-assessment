@@ -1,0 +1,5 @@
+<% content_for :title, "Edit job" %>
+
+<p class="text-sm"><%= link_to "← Back to job", @job, class: "link" %></p>
+<h1 class="page-title mb-6 mt-1">Edit job · <%= @job.customer.name %></h1>
+<%= render "form", job: @job %>

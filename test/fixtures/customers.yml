@@ -1,0 +1,9 @@
+alice:
+  name: Alice Homeowner
+  phone: (555) 200-1111
+  address: 12 Maple Ave, Springfield
+
+bob:
+  name: Bob Renter
+  phone: (555) 200-2222
+  address: 99 Oak St, Springfield

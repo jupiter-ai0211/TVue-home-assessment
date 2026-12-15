@@ -1,0 +1,55 @@
+<% content_for :title, "Your appointment" %>
+<% content_for :head do %>
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="60">
+<% end %>
+
+<% steps = [ [ "scheduled", "Booked" ], [ "en_route", "On the way" ], [ "in_progress", "Working" ], [ "completed", "Done" ] ] %>
+<% current_step = steps.index { |status, _| status == @job.status } %>
+
+<div class="mx-auto max-w-md">
+  <p class="text-center text-sm font-semibold text-indigo-700"><%= Rails.configuration.x.company_name %></p>
+  <h1 class="mt-1 text-center text-2xl font-bold tracking-tight">Your appointment</h1>
+
+  <div class="card mt-6 p-6">
+    <% if @job.cancelled? %>
+      <p class="text-center text-lg font-semibold text-red-700">This appointment was cancelled.</p>
+      <p class="mt-2 text-center text-sm text-slate-600">Call us to rebook.</p>
+    <% else %>
+      <p class="text-sm text-slate-500">Arrival window</p>
+      <p class="text-xl font-semibold"><%= format_day(@job.starts_at) %>, <%= time_window(@job.starts_at, @job.ends_at) %></p>
+      <p class="mt-1 text-sm text-slate-600"><%= @job.summary %> · <%= @job.address %></p>
+
+      <ol class="mt-6 grid grid-cols-4 gap-1 text-center text-xs">
+        <% steps.each_with_index do |(_, label), index| %>
+          <li>
+            <div class="h-2 rounded-full <%= index <= current_step ? "bg-indigo-600" : "bg-slate-200" %>"></div>
+            <p class="mt-1 <%= index == current_step ? "font-semibold text-indigo-700" : "text-slate-500" %>"><%= label %></p>
+          </li>
+        <% end %>
+      </ol>
+
+      <p class="mt-6 text-center">
+        <% case @job.status %>
+        <% when "scheduled" %>
+          <% if @job.technician %>
+            <%= @job.technician.first_name %> is booked for your visit.
+          <% else %>
+            You're booked. We'll assign a technician soon.
+          <% end %>
+        <% when "en_route" %>
+          <strong><%= @job.technician.first_name %> is on the way.</strong>
+        <% when "in_progress" %>
+          <%= @job.technician.first_name %> is working on it now.
+        <% when "completed" %>
+          All done. Thanks for choosing us!
+        <% end %>
+      </p>
+    <% end %>
+  </div>
+
+  <p class="mt-4 text-center text-sm text-slate-500">
+    Questions? Call <%= phone_link(Rails.configuration.x.company_phone, class: "link") %>.
+    <br>This page updates automatically.
+  </p>
+</div>

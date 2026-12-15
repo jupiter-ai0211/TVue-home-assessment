@@ -1,1 +1,42 @@
 @import "tailwindcss";
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2 text-sm font-semibold shadow-sm cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+@utility badge {
+  @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset whitespace-nowrap;
+}
+
+@layer components {
+  .btn-primary { @apply btn bg-indigo-600 text-white hover:bg-indigo-500; }
+  .btn-secondary { @apply btn bg-white text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50; }
+  .btn-danger { @apply btn bg-white text-red-700 ring-1 ring-inset ring-red-300 hover:bg-red-50; }
+  .btn-lg { @apply px-5 py-3.5 text-base; }
+
+  .input {
+    @apply block w-full rounded-md border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600;
+  }
+  .label { @apply block text-sm font-medium text-slate-700 mb-1; }
+  .field { @apply space-y-1; }
+
+  .card { @apply rounded-lg bg-white shadow-sm ring-1 ring-slate-200; }
+  .page-title { @apply text-2xl font-bold tracking-tight text-slate-900; }
+  .link { @apply text-indigo-600 hover:text-indigo-500 font-medium; }
+
+  .nav-link { @apply rounded-md px-3 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white whitespace-nowrap; }
+  .nav-link-active { @apply bg-slate-800 text-white; }
+
+  .badge-scheduled { @apply badge bg-slate-50 text-slate-700 ring-slate-300; }
+  .badge-en_route { @apply badge bg-amber-50 text-amber-800 ring-amber-300; }
+  .badge-in_progress { @apply badge bg-blue-50 text-blue-700 ring-blue-300; }
+  .badge-completed { @apply badge bg-emerald-50 text-emerald-700 ring-emerald-300; }
+  .badge-cancelled { @apply badge bg-red-50 text-red-700 ring-red-200 line-through; }
+  .badge-late { @apply badge bg-red-600 text-white ring-red-600; }
+
+  .slot-scheduled { @apply bg-white border-slate-400; }
+  .slot-en_route { @apply bg-amber-50 border-amber-500; }
+  .slot-in_progress { @apply bg-blue-50 border-blue-500; }
+  .slot-completed { @apply bg-emerald-50 border-emerald-500 opacity-75; }
+  .slot-cancelled { @apply bg-slate-50 border-slate-300 opacity-50; }
+}

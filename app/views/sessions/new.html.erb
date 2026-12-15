@@ -1,0 +1,35 @@
+<% content_for :title, "Sign in" %>
+
+<div class="mx-auto mt-10 max-w-sm">
+  <h1 class="text-center text-2xl font-bold tracking-tight"><%= Rails.configuration.x.company_name %></h1>
+  <p class="mt-1 text-center text-sm text-slate-500">Sign in to see the schedule and your jobs.</p>
+
+  <div class="card mt-6 p-6">
+    <%= form_with url: session_path, class: "space-y-4" do |form| %>
+      <div class="field">
+        <%= form.label :email_address, "Email", class: "label" %>
+        <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address], class: "input" %>
+      </div>
+
+      <div class="field">
+        <%= form.label :password, class: "label" %>
+        <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, class: "input" %>
+      </div>
+
+      <%= form.submit "Sign in", class: "btn-primary w-full" %>
+    <% end %>
+  </div>
+
+  <p class="mt-4 text-center text-xs text-slate-500">Forgot your password? Ask the owner to reset it.</p>
+
+  <% if Rails.env.development? || ENV["SHOW_DEMO_LOGINS"].present? %>
+    <div class="card mt-6 p-4 text-sm">
+      <p class="font-semibold">Demo accounts <span class="font-normal text-slate-500">(password: <code>password</code>)</span></p>
+      <ul class="mt-2 space-y-1 text-slate-600">
+        <li><code>owner@example.com</code> · owner</li>
+        <li><code>office@example.com</code> · office</li>
+        <li><code>tech1@example.com</code> … <code>tech8@example.com</code> · technicians</li>
+      </ul>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,153 @@
+<% content_for :title, "Overview" %>
+<%= turbo_stream_from :jobs %>
+
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <div>
+    <h1 class="page-title">How today is going</h1>
+    <p class="text-sm text-slate-500"><%= Date.current.strftime("%A, %B %-d") %> · updates live as technicians work</p>
+  </div>
+  <%= link_to "Open today's schedule", schedule_path, class: "btn-secondary" %>
+</div>
+
+<%# Today at a glance %>
+<div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
+  <% [ [ "Booked today", @today_jobs.size, "text-slate-900" ],
+       [ "Scheduled", @today_counts.fetch("scheduled", 0), "text-slate-700" ],
+       [ "On the way", @today_counts.fetch("en_route", 0), "text-amber-700" ],
+       [ "In progress", @today_counts.fetch("in_progress", 0), "text-blue-700" ],
+       [ "Completed", @today_counts.fetch("completed", 0), "text-emerald-700" ] ].each do |label, value, color| %>
+    <div class="card p-4">
+      <p class="text-xs font-medium text-slate-500"><%= label %></p>
+      <p class="mt-1 text-3xl font-bold <%= color %>"><%= value %></p>
+    </div>
+  <% end %>
+</div>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  <%# Technician board %>
+  <section class="card lg:col-span-2">
+    <h2 class="border-b border-slate-200 px-5 py-3 font-semibold">Technicians right now</h2>
+    <ul class="divide-y divide-slate-100">
+      <% @technician_board.each do |row| %>
+        <li class="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
+          <div class="min-w-0">
+            <p class="font-medium"><%= row[:technician].name %></p>
+            <p class="truncate text-slate-500">
+              <% if row[:current] %>
+                <%= row[:current].en_route? ? "On the way to" : "Working at" %>
+                <%= link_to row[:current].customer.name, row[:current], class: "link" %> · <%= row[:current].summary %>
+              <% elsif row[:next_up] %>
+                Next: <%= link_to row[:next_up].customer.name, row[:next_up], class: "link" %> at <%= format_time(row[:next_up].starts_at) %>
+                <% if row[:next_up].late? %><span class="badge-late ml-1">Late</span><% end %>
+              <% elsif row[:total].zero? %>
+                Nothing booked today
+              <% else %>
+                Finished for the day
+              <% end %>
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-500"><%= row[:done] %>/<%= row[:total] %> done</span>
+            <div class="h-2 w-20 overflow-hidden rounded-full bg-slate-100">
+              <div class="h-full bg-emerald-500" style="width: <%= row[:total].zero? ? 0 : (row[:done] * 100 / row[:total]) %>%"></div>
+            </div>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <%# Needs attention %>
+  <div class="space-y-6">
+    <section class="card">
+      <h2 class="flex items-center justify-between border-b border-slate-200 px-5 py-3 font-semibold">
+        Running late <span class="<%= @late.any? ? "badge-late" : "badge-completed" %>"><%= @late.size %></span>
+      </h2>
+      <% if @late.any? %>
+        <ul class="divide-y divide-slate-100 text-sm">
+          <% @late.each do |job| %>
+            <li class="px-5 py-2">
+              <%= link_to job, class: "block hover:underline" do %>
+                <span class="font-medium"><%= format_day(job.starts_at) %> <%= format_time(job.starts_at) %></span>
+                · <%= job.customer.name %>
+              <% end %>
+              <p class="text-xs text-slate-500"><%= job.technician&.name || "Unassigned" %> hasn't started yet</p>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="px-5 py-4 text-sm text-slate-500">Everyone is on time.</p>
+      <% end %>
+    </section>
+
+    <section class="card">
+      <h2 class="flex items-center justify-between border-b border-slate-200 px-5 py-3 font-semibold">
+        Unassigned upcoming
+        <%= link_to "See all", jobs_path(filter: "unassigned"), class: "link text-xs font-medium" %>
+      </h2>
+      <% if @unassigned.any? %>
+        <ul class="divide-y divide-slate-100 text-sm">
+          <% @unassigned.each do |job| %>
+            <li class="px-5 py-2">
+              <%= link_to edit_job_path(job), class: "block hover:underline" do %>
+                <span class="font-medium"><%= format_day(job.starts_at) %> <%= format_time(job.starts_at) %></span> · <%= job.customer.name %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="px-5 py-4 text-sm text-slate-500">Every upcoming job has a technician.</p>
+      <% end %>
+    </section>
+  </div>
+</div>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  <%# This week %>
+  <section class="card p-5">
+    <h2 class="font-semibold">This week</h2>
+    <dl class="mt-3 grid grid-cols-2 gap-4 text-sm">
+      <div><dt class="text-slate-500">Jobs booked</dt><dd class="text-2xl font-bold"><%= @week[:booked] %></dd></div>
+      <div><dt class="text-slate-500">Completed</dt><dd class="text-2xl font-bold text-emerald-700"><%= @week[:completed] %></dd></div>
+      <div><dt class="text-slate-500">Cancelled</dt><dd class="text-2xl font-bold text-red-700"><%= @week[:cancelled] %></dd></div>
+      <div>
+        <dt class="text-slate-500">Utilization</dt>
+        <dd class="text-2xl font-bold"><%= @week[:utilization] %>%</dd>
+        <dd class="text-xs text-slate-500"><%= @week[:booked_hours] %>h booked</dd>
+      </div>
+    </dl>
+    <p class="mt-3 text-xs text-slate-400">Utilization = booked hours ÷ (technicians × <%= OverviewsController::WORKING_DAYS_PER_WEEK %> days × <%= OverviewsController::BOOKABLE_HOURS_PER_DAY %>h).</p>
+  </section>
+
+  <%# Weekly trend %>
+  <section class="card p-5">
+    <h2 class="font-semibold">Completed jobs per week</h2>
+    <% max = [ @weekly_completed.map(&:last).max, 1 ].max %>
+    <div class="mt-4 flex h-36 items-end gap-2">
+      <% @weekly_completed.each do |week, count| %>
+        <div class="flex flex-1 flex-col items-center gap-1" title="Week of <%= week.strftime("%b %-d") %>: <%= count %>">
+          <span class="text-xs text-slate-500"><%= count %></span>
+          <div class="w-full rounded-t <%= week == Date.current.beginning_of_week ? "bg-indigo-500" : "bg-indigo-200" %>"
+               style="height: <%= (count * 100.0 / max).round %>px"></div>
+          <span class="text-[10px] text-slate-400"><%= week.strftime("%-m/%-d") %></span>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <%# Activity %>
+  <section class="card">
+    <h2 class="border-b border-slate-200 px-5 py-3 font-semibold">Recent activity</h2>
+    <ul class="max-h-80 divide-y divide-slate-100 overflow-y-auto text-sm">
+      <% @activity.each do |change| %>
+        <li class="px-5 py-2">
+          <p><%= status_change_sentence(change) %></p>
+          <p class="text-xs text-slate-500">
+            <%= link_to change.job.customer.name, change.job, class: "hover:underline" %> ·
+            <%= format_day(change.created_at) %> <%= format_time(change.created_at) %>
+          </p>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+</div>

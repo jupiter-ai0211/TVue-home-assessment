@@ -1,0 +1,28 @@
+<% tomorrow_9am = Time.zone.now.tomorrow.change(hour: 9) %>
+
+# Carlos is booked 9:00–10:00 tomorrow.
+carlos_morning:
+  customer: alice
+  technician: carlos
+  booked_by: office
+  summary: Leaking faucet
+  address: 12 Maple Ave, Springfield
+  starts_at: <%= tomorrow_9am.utc.to_fs(:db) %>
+  duration_minutes: 60
+  ends_at: <%= (tomorrow_9am + 1.hour).utc.to_fs(:db) %>
+  status: scheduled
+  public_token: carlosmorningtoken000001
+
+# Jamie is booked 1:00–3:00 tomorrow.
+jamie_afternoon:
+  customer: bob
+  technician: jamie
+  booked_by: office
+  summary: AC not cooling
+  details: Internal note about the gate code
+  address: 99 Oak St, Springfield
+  starts_at: <%= (tomorrow_9am + 4.hours).utc.to_fs(:db) %>
+  duration_minutes: 120
+  ends_at: <%= (tomorrow_9am + 6.hours).utc.to_fs(:db) %>
+  status: scheduled
+  public_token: jamiemorningtoken0000001

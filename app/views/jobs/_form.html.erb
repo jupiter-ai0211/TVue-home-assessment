@@ -1,0 +1,65 @@
+<%= form_with model: job, class: "grid gap-6 lg:grid-cols-5", data: { controller: "job-form", job_form_availability_url_value: availability_path, job_form_job_id_value: job.id } do |form| %>
+  <div class="card space-y-4 p-6 lg:col-span-3">
+    <%= render "shared/errors", record: job %>
+
+    <div class="field">
+      <div class="flex items-baseline justify-between">
+        <%= form.label :customer_id, "Customer", class: "label" %>
+        <%= link_to "+ New customer", new_customer_path, class: "link text-xs" %>
+      </div>
+      <%= form.select :customer_id,
+            Customer.alphabetical.map { |c| [ "#{c.name}#{" · #{c.phone}" if c.phone}", c.id, { data: { address: c.address } } ] },
+            { include_blank: "Choose a customer…" },
+            required: true, class: "input", data: { job_form_target: "customer", action: "job-form#customerChanged" } %>
+    </div>
+
+    <div class="field">
+      <%= form.label :summary, "What needs doing", class: "label" %>
+      <%= form.text_field :summary, required: true, placeholder: "e.g. Leaking kitchen faucet", class: "input" %>
+    </div>
+
+    <div class="field">
+      <%= form.label :address, "Service address", class: "label" %>
+      <%= form.text_field :address, required: true, class: "input", data: { job_form_target: "address" } %>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="field">
+        <%= form.label :starts_at, "Arrival time", class: "label" %>
+        <%= form.datetime_local_field :starts_at, required: true, step: 900, class: "input",
+              value: job.starts_at&.strftime("%Y-%m-%dT%H:%M"),
+              data: { job_form_target: "startsAt", action: "job-form#refreshAvailability" } %>
+      </div>
+      <div class="field">
+        <%= form.label :duration_minutes, "Expected length", class: "label" %>
+        <%= form.select :duration_minutes, duration_options, {}, class: "input",
+              data: { job_form_target: "duration", action: "job-form#refreshAvailability" } %>
+      </div>
+    </div>
+
+    <div class="field">
+      <%= form.label :technician_id, "Technician", class: "label" %>
+      <%= form.select :technician_id, User.technician.alphabetical.map { |t| [ t.name, t.id ] },
+            { include_blank: "Unassigned for now" }, class: "input",
+            data: { job_form_target: "technician", action: "job-form#refreshAvailability" } %>
+    </div>
+
+    <div class="field">
+      <%= form.label :details, "Notes for the technician", class: "label" %>
+      <%= form.text_area :details, rows: 4, placeholder: "Access, parts to bring, what the customer described…", class: "input" %>
+    </div>
+
+    <div class="flex gap-3">
+      <%= form.submit job.new_record? ? "Book job" : "Save changes", class: "btn-primary" %>
+      <%= link_to "Cancel", job.new_record? ? schedule_path : job, class: "btn-secondary" %>
+    </div>
+  </div>
+
+  <aside class="lg:col-span-2">
+    <%= turbo_frame_tag "availability",
+          src: availability_path(starts_at: job.starts_at&.iso8601, duration_minutes: job.duration_minutes, technician_id: job.technician_id, job_id: job.id),
+          data: { job_form_target: "availability" } do %>
+      <div class="card p-5 text-sm text-slate-500">Loading availability…</div>
+    <% end %>
+  </aside>
+<% end %>
