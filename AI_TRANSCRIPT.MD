@@ -4,7 +4,8 @@ User prompts (and assistant replies) from the Cursor agent session that built th
 
 - **Source:** agent transcript `8b3d2047-04b7-4c62-8533-3034ea1aaec8`
 - **Generated:** 2026-12-15 08:08:31
-- **Prompts:** 16
+- **Updated:** 2026-12-15 08:33 AM (UTC-5) — appended demo GIF prompts
+- **Prompts:** 19
 
 ---
 
@@ -26,6 +27,9 @@ User prompts (and assistant replies) from the Cursor agent session that built th
 14. _(Monday, Dec 14, 2026, 9:24 PM (UTC-5))_ what I mean was removing entire card drag feature, keep top & bottom card edge drag feature (but don't show drag hand...
 15. _(Monday, Dec 14, 2026, 9:27 PM (UTC-5))_ commit current drag implementation & soft delete and push.
 16. _(Tuesday, Dec 15, 2026, 8:06 AM (UTC-5))_ extract all the prompts (transcripts) for this project and save it as a AI_TRANSCRIPT.MD
+17. _(Tuesday, Dec 15, 2026, 8:28 AM (UTC-5))_ also generate sample gif showing how it's working, and attach to readme file
+18. _(Tuesday, Dec 15, 2026, 8:33 AM (UTC-5))_ commit and push that gif
+19. _(Tuesday, Dec 15, 2026, 8:33 AM (UTC-5))_ append this transcript ("also generate sample gif...") to ai transcript file
 
 ---
 
@@ -609,6 +613,50 @@ extract all the prompts (transcripts) for this project and save it as a AI_TRANS
 ### Assistant
 
 Gathering conversation transcripts for this project and writing them to `AI_TRANSCRIPT.MD`.
+
+---
+
+## Prompt 17
+
+**When:** Tuesday, Dec 15, 2026, 8:28 AM (UTC-5)
+
+### User
+
+also generate sample gif showing how it's working, and attach to readme file
+
+### Assistant
+
+Created `docs/demo.gif` (~400KB) from a live walkthrough and embedded it at the top of `README.md`.
+
+The clip covers: sign-in → schedule → job preview → jobs list → job detail → customers → owner overview → technician My jobs.
+
+---
+
+## Prompt 18
+
+**When:** Tuesday, Dec 15, 2026, 8:33 AM (UTC-5)
+
+### User
+
+commit and push that gif
+
+### Assistant
+
+Pushed as `4c38f77` — `docs/demo.gif` and the README embed are on `main`.
+
+---
+
+## Prompt 19
+
+**When:** Tuesday, Dec 15, 2026, 8:33 AM (UTC-5)
+
+### User
+
+append this transcript ("also generate sample gif showing how it's working, and attach to readme file") to ai transcript file.
+
+### Assistant
+
+Appended prompts 17–19 (demo GIF request, commit/push, and this append) to `AI_TRANSCRIPT.MD`.
 
 ---
 
