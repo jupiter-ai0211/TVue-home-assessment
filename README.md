@@ -4,6 +4,10 @@ A day-to-day job tracker for a small home-services company: office books and ass
 
 Built for the Tradervue take-home with **Ruby on Rails 8.1** and **Hotwire** (Turbo + Stimulus).
 
+![App demo](docs/demo.gif)
+
+*Sign-in → day schedule → job preview → jobs list → job detail → customers → owner overview → technician “My jobs”.*
+
 ## How to run
 
 **Requirements:** Ruby 3.4+, Node.js (already used by Tailwind), SQLite.
