@@ -2,7 +2,7 @@ class JobsController < ApplicationController
   FILTERS = %w[upcoming unassigned late past cancelled].freeze
 
   require_role :staff, except: :show
-  before_action :set_job, only: %i[show edit update]
+  before_action :set_job, only: %i[show edit update destroy]
 
   def index
     @filter = params[:filter].presence_in(FILTERS) || "upcoming"
@@ -33,10 +33,21 @@ class JobsController < ApplicationController
 
   def update
     if @job.update(job_params)
-      redirect_to @job, notice: "Job updated."
+      respond_to do |format|
+        format.html { redirect_to @job, notice: "Job updated." }
+        format.json { render json: schedule_json(@job) }
+      end
     else
-      render :edit, status: :unprocessable_entity
+      respond_to do |format|
+        format.html { render :edit, status: :unprocessable_entity }
+        format.json { render json: { errors: @job.errors.full_messages }, status: :unprocessable_entity }
+      end
     end
+  end
+
+  def destroy
+    @job.discard!
+    redirect_to schedule_path(date: @job.starts_at.to_date), notice: "Job deleted.", status: :see_other
   end
 
   private
@@ -45,7 +56,19 @@ class JobsController < ApplicationController
     end
 
     def job_params
-      params.expect(job: %i[customer_id technician_id summary details address starts_at duration_minutes])
+      params.require(:job).permit(:customer_id, :technician_id, :summary, :details, :address, :starts_at, :duration_minutes)
+    end
+
+    def schedule_json(job)
+      {
+        id: job.id,
+        starts_at: job.starts_at.iso8601,
+        ends_at: job.ends_at.iso8601,
+        duration_minutes: job.duration_minutes,
+        time_label: helpers.time_window(job.starts_at, job.ends_at),
+        technician_id: job.technician_id,
+        technician_name: job.technician&.name
+      }
     end
 
     def filtered_jobs(filter)

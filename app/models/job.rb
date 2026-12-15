@@ -1,4 +1,6 @@
 class Job < ApplicationRecord
+  include SoftDeletable
+
   DURATIONS = [ 30, 45, 60, 90, 120, 180, 240, 360, 480 ].freeze
   ACTIVE_STATUSES = %w[scheduled en_route in_progress].freeze
 
@@ -9,9 +11,10 @@ class Job < ApplicationRecord
     "in_progress" => %w[completed]
   }.freeze
 
-  belongs_to :customer
-  belongs_to :technician, class_name: "User", optional: true
-  belongs_to :booked_by, class_name: "User"
+  # Keep associations readable even if related records were soft-deleted.
+  belongs_to :customer, -> { with_discarded }
+  belongs_to :technician, -> { with_discarded }, class_name: "User", optional: true
+  belongs_to :booked_by, -> { with_discarded }, class_name: "User"
   has_many :status_changes, -> { order(:created_at, :id) }, dependent: :destroy, inverse_of: :job
 
   has_secure_token :public_token, length: 24

@@ -1,4 +1,6 @@
 class Customer < ApplicationRecord
+  include SoftDeletable
+
   has_many :jobs, dependent: :restrict_with_error
 
   normalizes :email, with: ->(e) { e.strip.downcase.presence }

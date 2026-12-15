@@ -8,10 +8,8 @@
   <div class="flex gap-2">
     <%= link_to "Book job", new_job_path(customer_id: @customer.id), class: "btn-primary" %>
     <%= link_to "Edit", edit_customer_path(@customer), class: "btn-secondary" %>
-    <% if @jobs.none? %>
-      <%= button_to "Delete", @customer, method: :delete, class: "btn-danger",
-            form: { data: { turbo_confirm: "Delete #{@customer.name}?" } } %>
-    <% end %>
+    <%= button_to "Delete", @customer, method: :delete, class: "btn-danger",
+          form: { data: { turbo_confirm: "Delete #{@customer.name}? Their job history is kept." } } %>
   </div>
 </div>
 

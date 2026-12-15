@@ -39,4 +39,55 @@
   .slot-in_progress { @apply bg-blue-50 border-blue-500; }
   .slot-completed { @apply bg-emerald-50 border-emerald-500 opacity-75; }
   .slot-cancelled { @apply bg-slate-50 border-slate-300 opacity-50; }
+
+  .schedule-hour-slot {
+    z-index: 0;
+  }
+
+  body.schedule-resizing .schedule-hour-slot {
+    pointer-events: none !important;
+  }
+
+  .schedule-card {
+    z-index: 30;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+
+  .schedule-card-body {
+    overflow: hidden;
+  }
+
+  .schedule-card-resizing {
+    z-index: 50;
+    box-shadow: 0 0 0 2px rgb(99 102 241), 0 10px 15px -3px rgb(0 0 0 / 0.15);
+  }
+
+  /* Invisible edge hit zones — no visible handle chrome. */
+  .schedule-card-edge {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    height: 12px;
+    cursor: ns-resize;
+  }
+  .schedule-card-edge-top {
+    top: 0;
+  }
+  .schedule-card-edge-bottom {
+    bottom: 0;
+  }
+
+  body.schedule-resizing,
+  body.schedule-resizing * {
+    cursor: ns-resize !important;
+    user-select: none !important;
+  }
+
+  .schedule-preview-dialog:open {
+    @apply fixed left-1/2 top-1/2 m-0 -translate-x-1/2 -translate-y-1/2;
+  }
 }

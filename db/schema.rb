@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_010200) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_022111) do
   create_table "customers", force: :cascade do |t|
     t.string "name", null: false
     t.string "phone"
@@ -19,6 +19,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_010200) do
     t.text "notes"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "deleted_at"
+    t.index ["deleted_at"], name: "index_customers_on_deleted_at"
     t.index ["name"], name: "index_customers_on_name"
   end
 
@@ -37,8 +39,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_010200) do
     t.string "public_token", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "deleted_at"
     t.index ["booked_by_id"], name: "index_jobs_on_booked_by_id"
     t.index ["customer_id"], name: "index_jobs_on_customer_id"
+    t.index ["deleted_at"], name: "index_jobs_on_deleted_at"
     t.index ["public_token"], name: "index_jobs_on_public_token", unique: true
     t.index ["starts_at"], name: "index_jobs_on_starts_at"
     t.index ["status"], name: "index_jobs_on_status"
@@ -76,7 +80,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_010200) do
     t.string "phone"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["email_address"], name: "index_users_on_email_address", unique: true
+    t.datetime "deleted_at"
+    t.index ["deleted_at"], name: "index_users_on_deleted_at"
+    t.index ["email_address"], name: "index_users_on_email_address_kept", unique: true, where: "deleted_at IS NULL"
     t.index ["role"], name: "index_users_on_role"
   end
 

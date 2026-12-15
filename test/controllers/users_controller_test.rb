@@ -42,4 +42,36 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert users(:owner).reload.owner?
   end
+
+  test "soft-deletes a team member without open jobs" do
+    tech = User.create!(name: "Temp Tech", email_address: "temp.tech@example.com", role: "technician", password: "secret123")
+
+    assert_difference -> { User.count }, -1 do
+      assert_no_difference -> { User.with_discarded.count } do
+        delete user_path(tech)
+      end
+    end
+
+    assert_redirected_to users_path
+    assert User.with_discarded.find(tech.id).discarded?
+  end
+
+  test "refuses to delete a technician with open jobs" do
+    tech = users(:carlos)
+
+    assert_no_difference -> { User.count } do
+      delete user_path(tech)
+    end
+
+    assert_redirected_to edit_user_path(tech)
+    assert_match(/open jobs/i, flash[:alert].to_s)
+  end
+
+  test "refuses to delete own account" do
+    assert_no_difference -> { User.count } do
+      delete user_path(users(:owner))
+    end
+    assert_redirected_to edit_user_path(users(:owner))
+  end
 end
+

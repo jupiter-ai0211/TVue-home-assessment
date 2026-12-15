@@ -1,6 +1,6 @@
 class UsersController < ApplicationController
   require_role :owner
-  before_action :set_user, only: %i[edit update]
+  before_action :set_user, only: %i[edit update destroy]
 
   def index
     @users = User.alphabetical.group_by(&:role)
@@ -33,6 +33,16 @@ class UsersController < ApplicationController
       redirect_to users_path, notice: "#{@user.name} was updated."
     else
       render :edit, status: :unprocessable_entity
+    end
+  end
+
+  def destroy
+    if @user == current_user
+      redirect_to edit_user_path(@user), alert: "You can't delete your own account.", status: :see_other
+    elsif @user.discard
+      redirect_to users_path, notice: "#{@user.name} was deleted.", status: :see_other
+    else
+      redirect_to edit_user_path(@user), alert: @user.errors.full_messages.to_sentence, status: :see_other
     end
   end
 

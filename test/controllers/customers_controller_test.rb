@@ -58,19 +58,31 @@ class CustomersControllerTest < ActionDispatch::IntegrationTest
     assert_equal "(555) 999-0000", customers(:bob).reload.phone
   end
 
-  test "deletes a customer with no jobs" do
+  test "soft-deletes a customer with no jobs" do
     customer = Customer.create!(name: "Orphan", phone: "(555) 111-2222", address: "9 Alone Rd")
 
     assert_difference -> { Customer.count }, -1 do
-      delete customer_path(customer)
+      assert_no_difference -> { Customer.with_discarded.count } do
+        delete customer_path(customer)
+      end
     end
     assert_redirected_to customers_path
+    assert Customer.with_discarded.find(customer.id).discarded?
   end
 
-  test "refuses to delete a customer who has jobs" do
-    assert_no_difference -> { Customer.count } do
-      delete customer_path(customers(:alice))
+  test "soft-deletes a customer who has jobs without erasing history" do
+    alice = customers(:alice)
+    job_id = jobs(:carlos_morning).id
+
+    assert_difference -> { Customer.count }, -1 do
+      assert_no_difference -> { Job.with_discarded.count } do
+        delete customer_path(alice)
+      end
     end
-    assert_redirected_to customer_path(customers(:alice))
+
+    assert_redirected_to customers_path
+    assert Customer.with_discarded.find(alice.id).discarded?
+    assert Job.with_discarded.find(job_id).customer_id == alice.id
   end
 end
+

@@ -110,4 +110,48 @@ class JobsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_equal users(:jamie), job.reload.technician
   end
+
+  test "soft-deletes a job and keeps the row" do
+    job = jobs(:jamie_afternoon)
+
+    assert_difference -> { Job.count }, -1 do
+      assert_no_difference -> { Job.with_discarded.count } do
+        delete job_path(job)
+      end
+    end
+
+    assert_redirected_to schedule_path(date: job.starts_at.to_date)
+    assert Job.with_discarded.find(job.id).discarded?
+    assert_nil Job.find_by(id: job.id)
+  end
+
+  test "edge resize can patch starts_at and duration as json" do
+    job = jobs(:jamie_afternoon)
+    new_start = job.starts_at + 30.minutes
+
+    patch job_path(job),
+          params: { job: { starts_at: new_start.iso8601, duration_minutes: 90 } },
+          as: :json
+
+    assert_response :success
+    json = JSON.parse(response.body)
+    job.reload
+    assert_equal 90, job.duration_minutes
+    assert_equal new_start, job.starts_at
+    assert_equal 90, json["duration_minutes"]
+    assert_equal job.starts_at.iso8601, json["starts_at"]
+  end
+
+  test "edge resize json update reports overlap errors" do
+    job = jobs(:jamie_afternoon)
+
+    patch job_path(job),
+          params: { job: { starts_at: jobs(:carlos_morning).starts_at.iso8601, duration_minutes: 60,
+                           technician_id: users(:carlos).id } },
+          as: :json
+
+    assert_response :unprocessable_entity
+    assert_match(/already booked/i, JSON.parse(response.body)["errors"].join)
+  end
 end
+

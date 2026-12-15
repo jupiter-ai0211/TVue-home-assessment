@@ -1,6 +1,12 @@
 <% content_for :title, "Edit #{@user.name}" %>
 
 <div class="mx-auto max-w-2xl">
-  <h1 class="page-title mb-6">Edit <%= @user.name %></h1>
+  <div class="mb-6 flex flex-wrap items-start justify-between gap-3">
+    <h1 class="page-title">Edit <%= @user.name %></h1>
+    <% unless @user == current_user %>
+      <%= button_to "Delete", user_path(@user), method: :delete, class: "btn-danger",
+            form: { data: { turbo_confirm: "Delete #{@user.name}? Past jobs stay on record." } } %>
+    <% end %>
+  </div>
   <%= render "form", user: @user %>
 </div>

@@ -40,11 +40,8 @@ class CustomersController < ApplicationController
   end
 
   def destroy
-    if @customer.destroy
-      redirect_to customers_path, notice: "#{@customer.name} was deleted.", status: :see_other
-    else
-      redirect_to @customer, alert: "#{@customer.name} has jobs on record and can't be deleted.", status: :see_other
-    end
+    @customer.discard!
+    redirect_to customers_path, notice: "#{@customer.name} was deleted.", status: :see_other
   end
 
   private

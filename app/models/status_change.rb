@@ -1,6 +1,6 @@
 class StatusChange < ApplicationRecord
-  belongs_to :job
-  belongs_to :user
+  belongs_to :job, -> { with_discarded }
+  belongs_to :user, -> { with_discarded }
 
   validates :to_status, inclusion: { in: Job.statuses.keys }
 

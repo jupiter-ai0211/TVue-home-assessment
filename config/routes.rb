@@ -9,10 +9,10 @@ Rails.application.routes.draw do
   get "overview" => "overviews#show", as: :overview
 
   resources :customers
-  resources :jobs, except: :destroy do
+  resources :jobs do
     resource :status, only: :update, module: :jobs
   end
-  resources :users, path: "team", except: %i[show destroy]
+  resources :users, path: "team", except: :show
 
   # Read-only page a customer can open from a text message, no login.
   get "a/:token" => "appointments#show", as: :appointment
