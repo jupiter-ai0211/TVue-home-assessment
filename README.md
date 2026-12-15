@@ -32,10 +32,18 @@ Every seeded account uses password `password`:
 | Office | `office@example.com` (also `office2@example.com`) |
 | Technician | `tech1@example.com` … `tech8@example.com` |
 
-Run the test suite with:
+Run the test suites with:
 
 ```bash
+# Backend models + controller/endpoint tests
 bin/rails test
+
+# Browser e2e workflows (Capybara + headless Chrome)
+bin/rails test:system
+
+# Stimulus frontend unit tests
+npm install
+npm test
 ```
 
 Optional env vars: `APP_TIME_ZONE` (default Eastern), `COMPANY_NAME`, `COMPANY_PHONE`.

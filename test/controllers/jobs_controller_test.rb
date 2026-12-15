@@ -59,4 +59,55 @@ class JobsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "##{ActionView::RecordIdentifier.dom_id(jobs(:carlos_morning), :slot)}"
   end
+
+  test "lists upcoming jobs" do
+    get jobs_path(filter: "upcoming")
+    assert_response :success
+    assert_match jobs(:carlos_morning).summary, response.body
+  end
+
+  test "lists unassigned jobs" do
+    starts_at = jobs(:carlos_morning).ends_at + 3.hours
+    Job.create!(customer: customers(:bob), booked_by: users(:office), summary: "Needs tech",
+                starts_at: starts_at, duration_minutes: 60, address: customers(:bob).address)
+
+    get jobs_path(filter: "unassigned")
+    assert_response :success
+    assert_match "Needs tech", response.body
+  end
+
+  test "shows a job to office staff" do
+    get job_path(jobs(:carlos_morning))
+    assert_response :success
+    assert_match jobs(:carlos_morning).summary, response.body
+  end
+
+  test "updates a job booking" do
+    job = jobs(:jamie_afternoon)
+    new_start = job.ends_at + 1.hour
+
+    patch job_path(job), params: {
+      job: { summary: "AC tune-up", starts_at: new_start.strftime("%Y-%m-%dT%H:%M"),
+             duration_minutes: 90, customer_id: job.customer_id, technician_id: job.technician_id,
+             address: job.address }
+    }
+
+    job.reload
+    assert_redirected_to job_path(job)
+    assert_equal "AC tune-up", job.summary
+    assert_equal 90, job.duration_minutes
+  end
+
+  test "refuses an update that would double-book" do
+    job = jobs(:jamie_afternoon)
+
+    patch job_path(job), params: {
+      job: { summary: job.summary, starts_at: jobs(:carlos_morning).starts_at.strftime("%Y-%m-%dT%H:%M"),
+             duration_minutes: 60, customer_id: job.customer_id, technician_id: users(:carlos).id,
+             address: job.address }
+    }
+
+    assert_response :unprocessable_entity
+    assert_equal users(:jamie), job.reload.technician
+  end
 end

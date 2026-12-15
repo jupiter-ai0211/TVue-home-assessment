@@ -26,6 +26,9 @@
 
 /public/assets
 
+# Frontend unit-test tooling (Stimulus / Vitest)
+/node_modules
+
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 
